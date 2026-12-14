@@ -210,6 +210,20 @@ REVISION_FORMAT = {
 }
 
 
+# System name reported in the VERSION block, per model. bcdDevice of the USB
+# device descriptor follows the same split: AS3000 = 1, NEO = 2, Dana = 3.
+MODEL_BY_SYSTEM_NAME = {
+    'System 3': 'AlphaSmart 3000',
+    'System 3 Neo': 'AlphaSmart NEO',
+    'System 3 Dana': 'AlphaSmart Dana',
+}
+
+
+def model_from_version(version):
+    """Model name from the 'name' field returned by get_version (None if unknown)."""
+    return MODEL_BY_SYSTEM_NAME.get(str(version.get('name', '')).strip())
+
+
 def get_version(device):
     device.dialogue_start()
     message = Message(MessageConst.REQUEST_VERSION, [])

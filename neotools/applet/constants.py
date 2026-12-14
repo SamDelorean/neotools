@@ -105,3 +105,6 @@ class AppletType:
     ALPHASMART_UPDATER = 2
     SYSTEM_3_NEO = 3
     OS3KNEO_SMALL_ROM = 4
+    # AlphaSmart Dana running OS3K Dana (not known to NEO Manager)
+    SYSTEM_3_DANA = 5
+    OS3KDANA_SMALL_ROM = 6

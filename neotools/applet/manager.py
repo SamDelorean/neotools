@@ -110,6 +110,8 @@ class ROMSignature:
     ALPHASMART_UPDATER = b'AlphaSmart Updater'
     SYSTEM_3_NEO = b'System 3 Neo      '
     OS3KNEO_SMALL_ROM = b'OS 3KNeo Small ROM'
+    SYSTEM_3_DANA = b'System 3 Dana     '
+    OS3KDANA_SMALL_ROM = b'OS 3KDana SmallROM'
 
 
 def applet_type_to_str(applet_type):
@@ -119,7 +121,9 @@ def applet_type_to_str(applet_type):
         AppletType.OS3000_SMALL_ROM: 'OS3000 Small ROM',
         AppletType.ALPHASMART_UPDATER: 'Alphasmart Updater',
         AppletType.SYSTEM_3_NEO: 'System 3 Neo',
-        AppletType.OS3KNEO_SMALL_ROM: 'OS3KNeo Small ROM'
+        AppletType.OS3KNEO_SMALL_ROM: 'OS3KNeo Small ROM',
+        AppletType.SYSTEM_3_DANA: 'System 3 Dana',
+        AppletType.OS3KDANA_SMALL_ROM: 'OS3KDana Small ROM'
     }
     if applet_type in mapping:
         return mapping[applet_type]
@@ -145,6 +149,10 @@ def classify_applet(content: bytes):
             return AppletType.SYSTEM_3_NEO
         elif sig_string == ROMSignature.OS3KNEO_SMALL_ROM:
             return AppletType.OS3KNEO_SMALL_ROM
+        elif sig_string == ROMSignature.SYSTEM_3_DANA:
+            return AppletType.SYSTEM_3_DANA
+        elif sig_string == ROMSignature.OS3KDANA_SMALL_ROM:
+            return AppletType.OS3KDANA_SMALL_ROM
         else:
             raise NeotoolsError('Unknown type of applet')
 

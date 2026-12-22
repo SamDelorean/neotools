@@ -178,6 +178,22 @@ def write_file(path, file_name_or_space):
     commands.write_file(file_name_or_space, contents)
 
 
+@cli.group()
+def system():
+    """ Update the system of an AlphaSmart Dana that runs OS3K Dana. """
+    pass
+
+
+@system.command('update', short_help='Send an OS3K Dana update file to an AlphaSmart Dana.')
+@click.argument('path', type=click.Path(exists=True, dir_okay=False))
+def update_system(path):
+    """ Send an OS3K Dana update file. Only for an AlphaSmart Dana that
+    already runs OS3K Dana; the Dana checks the new system before writing it. """
+    click.confirm(text='The Dana will write the new system and restart. Keep it on and connected. Continue?',
+                  abort=True)
+    commands.update_system(path)
+
+
 @cli.command('info')
 def system_info():
     """ General system information """

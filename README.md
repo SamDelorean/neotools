@@ -68,6 +68,14 @@ Finalizing writing the applet
 Finalized writing the applet
 ```
 
+Update the system of an AlphaSmart Dana that runs OS3K Dana. Only an
+AlphaSmart Dana that runs OS3K Dana is accepted (never a NEO or an
+AlphaSmart 3000); the Dana checks the new system in its RAM before writing it.
+```bash
+> neotools system update os3k-dana-system.os3kdana
+The Dana will write the new system and restart. Keep it on and connected. Continue? [y/N]: y
+```
+
 Remove all applets.
 ```bash
 > neotools applets remove-all

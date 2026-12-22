@@ -58,6 +58,8 @@ SIGNATURE_END = 0xcafefeed
 # *  System:         0xff000011      0001.0001
 
 FLAGS_HIDDEN = 0x01  # If set, the applet is hidden.
+FLAGS_NEO_REQUIRED = 0x10  # Neo generation: AlphaSmart Manager refuses it on an AS3000.
+FLAGS_DANA_REQUIRED = 0x200  # Dana generation (with FLAGS_NEO_REQUIRED): only an AlphaSmart Dana with OS3K Dana.
 
 # Reading more than 7 headers will cause a crash on some Neos (1k buffer overflow?)
 LIST_APPLETS_REQUEST_COUNT = 7

@@ -48,3 +48,24 @@ def test_rom_for_another_model_is_refused(rom_type, device_model):
 ])
 def test_rom_for_the_same_model_passes_the_check(rom_type, device_model):
     check_rom_model(rom_type, device_model)
+
+
+from neotools.applet.manager import check_applet_generation
+
+
+@pytest.mark.parametrize('flags, model, ok', [
+    (0xFF000000, 'AlphaSmart 3000', True),
+    (0xFF000010, 'AlphaSmart 3000', False),
+    (0xFF000010, 'AlphaSmart NEO', True),
+    (0xFF000010, 'AlphaSmart Dana', True),
+    (0xFF000210, 'AlphaSmart NEO', False),
+    (0xFF000210, 'AlphaSmart 3000', False),
+    (0xFF000210, None, False),
+    (0xFF000210, 'AlphaSmart Dana', True),
+])
+def test_applet_generation(flags, model, ok):
+    if ok:
+        check_applet_generation(flags, model)
+    else:
+        with pytest.raises(NeotoolsError):
+            check_applet_generation(flags, model)

@@ -28,6 +28,7 @@ def install_applet(device, content: bytes, force=False):
 
     if applet_type == AppletType.REGULAR:
         header = data_from_buf(APPLET_HEADER_FORMAT, content[0: APPLET_HEADER_FORMAT['size']])
+        check_applet_generation(header['flags'], model_from_version(get_version(device)))
 
         if not force:
             applet_list = read_applet_list(device)
@@ -139,6 +140,17 @@ def check_rom_model(applet_type, device_model):
     if device_model != image_model:
         raise NeotoolsError(
             f'This is a ROM file for {image_model}, but the connected device is an {device_model}.')
+
+
+def check_applet_generation(flags, device_model):
+    """Refuse an applet of a later generation than the connected device:
+    Neo applets on an AlphaSmart 3000, Dana applets on anything but a Dana."""
+    if flags & FLAGS_DANA_REQUIRED and device_model != 'AlphaSmart Dana':
+        raise NeotoolsError(
+            f'This applet is for the AlphaSmart Dana, but the connected device is '
+            f'{"an " + device_model if device_model else "of an unknown model"}.')
+    if flags & FLAGS_NEO_REQUIRED and device_model == 'AlphaSmart 3000':
+        raise NeotoolsError('This applet needs an AlphaSmart NEO or Dana, but the connected device is an AlphaSmart 3000.')
 
 
 def applet_type_to_str(applet_type):

@@ -4,7 +4,7 @@ from usb.core import USBError
 from neotools.applet.applet import read_applet_list
 from neotools.file import read_extended_data
 
-from neotools.device import get_available_space
+from neotools.device import get_available_space, get_version, model_from_version
 
 from neotools.applet.constants import *
 from neotools.message import Message, MessageConst, send_message, receive_message
@@ -19,6 +19,7 @@ def install_applet(device, content: bytes, force=False):
     applet_type = classify_applet(content)
 
     if applet_type != AppletType.REGULAR:
+        check_rom_model(applet_type, model_from_version(get_version(device)))
         raise NeotoolsError(
             f'This is a ROM file for {applet_type_to_str(applet_type)}. ' +
             f'Installing ROM has never been tried and can brick your device.')
@@ -112,6 +113,32 @@ class ROMSignature:
     OS3KNEO_SMALL_ROM = b'OS 3KNeo Small ROM'
     SYSTEM_3_DANA = b'System 3 Dana     '
     OS3KDANA_SMALL_ROM = b'OS 3KDana SmallROM'
+
+
+# Model each ROM image is built for. A Dana runs OS3K Dana, whose System and
+# Small ROM are patched for the Dana hardware: NEO images must never go to a
+# Dana, nor Dana images to a NEO.
+MODEL_BY_ROM_TYPE = {
+    AppletType.SYSTEM_3: 'AlphaSmart 3000',
+    AppletType.OS3000_SMALL_ROM: 'AlphaSmart 3000',
+    AppletType.SYSTEM_3_NEO: 'AlphaSmart NEO',
+    AppletType.OS3KNEO_SMALL_ROM: 'AlphaSmart NEO',
+    AppletType.SYSTEM_3_DANA: 'AlphaSmart Dana',
+    AppletType.OS3KDANA_SMALL_ROM: 'AlphaSmart Dana',
+}
+
+
+def check_rom_model(applet_type, device_model):
+    """Refuse a ROM image built for another model than the connected device."""
+    image_model = MODEL_BY_ROM_TYPE.get(applet_type)
+    if image_model is None:
+        return
+    if device_model is None:
+        raise NeotoolsError(
+            f'This is a ROM file for {image_model}, but the model of the connected device is unknown.')
+    if device_model != image_model:
+        raise NeotoolsError(
+            f'This is a ROM file for {image_model}, but the connected device is an {device_model}.')
 
 
 def applet_type_to_str(applet_type):

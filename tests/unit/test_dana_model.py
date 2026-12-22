@@ -20,3 +20,31 @@ def test_model_from_version():
     assert model_from_version({'name': 'System 3 Dana     '}) == 'AlphaSmart Dana'
     assert model_from_version({'name': 'System 3 Neo      '}) == 'AlphaSmart NEO'
     assert model_from_version({'name': 'Something else'}) is None
+
+
+import pytest
+from neotools.applet.manager import check_rom_model
+from neotools.util import NeotoolsError
+
+
+@pytest.mark.parametrize('rom_type, device_model', [
+    (AppletType.SYSTEM_3_NEO, 'AlphaSmart Dana'),
+    (AppletType.OS3KNEO_SMALL_ROM, 'AlphaSmart Dana'),
+    (AppletType.SYSTEM_3_DANA, 'AlphaSmart NEO'),
+    (AppletType.OS3KDANA_SMALL_ROM, 'AlphaSmart NEO'),
+    (AppletType.SYSTEM_3, 'AlphaSmart Dana'),
+    (AppletType.SYSTEM_3_DANA, None),
+])
+def test_rom_for_another_model_is_refused(rom_type, device_model):
+    with pytest.raises(NeotoolsError, match='ROM file for'):
+        check_rom_model(rom_type, device_model)
+
+
+@pytest.mark.parametrize('rom_type, device_model', [
+    (AppletType.SYSTEM_3_DANA, 'AlphaSmart Dana'),
+    (AppletType.OS3KDANA_SMALL_ROM, 'AlphaSmart Dana'),
+    (AppletType.SYSTEM_3_NEO, 'AlphaSmart NEO'),
+    (AppletType.REGULAR, 'AlphaSmart Dana'),
+])
+def test_rom_for_the_same_model_passes_the_check(rom_type, device_model):
+    check_rom_model(rom_type, device_model)

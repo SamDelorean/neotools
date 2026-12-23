@@ -7,7 +7,7 @@ from neotools import file
 from neotools.applet.applet import AppletIds, read_applet_list
 from neotools.applet.settings import get_settings, AppletSettingsType, set_settings, AppletSettings
 from neotools.applet import manager as applet_manager
-from neotools.device import Device, HID_PRODUCT_ID, COM_PRODUCT_ID, get_version, get_available_space
+from neotools.device import model_from_version, Device, HID_PRODUCT_ID, COM_PRODUCT_ID, get_version, get_available_space
 from neotools.text_file import export_text_from_neo, import_text_to_neo
 from neotools.util import NeotoolsError
 
@@ -217,4 +217,4 @@ def system_info():
         version = get_version(device)
         space = get_available_space(device)
         del version['unknown']
-        return {**version, **space}
+        return {**version, 'model': model_from_version(version), **space}
